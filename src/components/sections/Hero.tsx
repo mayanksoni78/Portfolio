@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { staggerContainer, heroItemVariants, MOTION_EASE } from '@/lib/animations';
 import { personalInfo, socialLinks } from '@/lib/data';
-import { Briefcase, ChevronDown, Mail, FileText } from 'lucide-react';
+import { Briefcase, ChevronDown, Download, ExternalLink, FileText, Mail, X } from 'lucide-react';
 
 import {
   FaGithub as Github,
@@ -14,7 +14,19 @@ import {
 
 export default function Hero() {
   const prefersReducedMotion = useReducedMotion();
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!isResumeOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsResumeOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isResumeOpen]);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
@@ -138,17 +150,17 @@ export default function Hero() {
               <span>View Projects</span>
             </motion.a>
 
-            <motion.a
-              href={personalInfo.resumeUrl}
-              download
+            <motion.button
+              type="button"
+              onClick={() => setIsResumeOpen(true)}
               whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
               transition={{ duration: 0.18, ease: MOTION_EASE }}
-              className="btn-secondary text-sm sm:text-base min-w-[180px]"
+              className="btn-secondary text-sm sm:text-base min-w-[180px] cursor-pointer"
             >
               <FileText size={18} />
               <span>Resume</span>
-            </motion.a>
+            </motion.button>
           </motion.div>
 
           <motion.a
@@ -163,6 +175,79 @@ export default function Hero() {
           </motion.a>
         </motion.div>
       </motion.div>
+
+      {/* Resume Preview Modal (View First, Then Download) */}
+      <AnimatePresence>
+        {isResumeOpen && (
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={prefersReducedMotion ? undefined : { opacity: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setIsResumeOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Resume Preview"
+            className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          >
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
+              animate={prefersReducedMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.22, ease: MOTION_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl rounded-2xl border border-[var(--color-border-light)] bg-[var(--color-card)] overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-[var(--color-border-subtle)] bg-[var(--color-card-secondary)]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <FileText className="w-5 h-5 text-[var(--color-accent)] shrink-0" />
+                  <h3 className="text-base sm:text-lg font-medium font-[family-name:var(--font-heading)] text-[var(--color-heading)] truncate">
+                    {`${personalInfo.name} — Resume`}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsResumeOpen(false)}
+                  aria-label="Close resume preview"
+                  className="p-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text-secondary)] hover:text-[var(--color-heading)] hover:border-[var(--color-border-hover)] transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Embedded PDF Preview */}
+              <div className="p-3 sm:p-5 flex-1 min-h-0 flex flex-col gap-3">
+                <iframe
+                  src={`${personalInfo.resumeUrl}#view=FitH`}
+                  title={`${personalInfo.name} Resume`}
+                  className="w-full h-[64vh] sm:h-[70vh] rounded-xl border border-[var(--color-border)] bg-white"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <a
+                    href={personalInfo.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary text-xs sm:text-sm"
+                  >
+                    <ExternalLink className="w-4 h-4 shrink-0" />
+                    <span>Open in New Tab</span>
+                  </a>
+                  <a
+                    href={personalInfo.resumeUrl}
+                    download="Resume_Mayank_Soni.pdf"
+                    className="btn-primary text-xs sm:text-sm"
+                  >
+                    <Download className="w-4 h-4 shrink-0" />
+                    <span>Download PDF</span>
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -166,7 +166,7 @@ export default function FeaturedProjectCard({ project, index }: FeaturedProjectC
                   className="btn-secondary text-xs sm:text-sm"
                 >
                   <Github size={16} />
-                  <span>View Source</span>
+                  <span>Source Code</span>
                 </a>
               )}
               {project.liveUrl && (

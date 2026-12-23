@@ -1,56 +1,70 @@
 'use client';
+
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { personalInfo } from '@/lib/data';
+import { MOTION_EASE } from '@/lib/animations';
+import { validateAndFormatContactInput } from '@/lib/contact-validation';
 import { Mail, Phone, MapPin, Send, Loader2 } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 
-const cardBoxStyle: React.CSSProperties = { borderRadius: '14px' };
-const formCardInnerStyle: React.CSSProperties = { padding: '40px 36px' };
-const infoBlockStyle: React.CSSProperties = { borderRadius: '12px', padding: '20px' };
-
 export default function Contact() {
+  const prefersReducedMotion = useReducedMotion();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
+
+    const validation = validateAndFormatContactInput(formData);
+    if (!validation.ok) {
+      setStatus('error');
+      setErrorMessage(validation.error);
+      return;
+    }
 
     const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
     const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
     const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
-    // Ensure EmailJS is configured
     if (!serviceId || !templateId || !publicKey) {
-      alert('Please configure your EmailJS keys in the .env.local file to send messages.');
-      setIsSubmitting(false);
+      setStatus('error');
+      setErrorMessage('Email service is not configured. Please reach out directly via email.');
       return;
     }
 
     setIsSubmitting(true);
     setStatus('idle');
+    setErrorMessage('');
 
     try {
+      const { name, email, subject, formattedBody } = validation.data;
+
       await emailjs.send(
         serviceId,
         templateId,
         {
-          from_name: formData.name,
-          reply_to: formData.email,
-          message: formData.message,
           to_name: personalInfo.name,
+          to_email: personalInfo.email,
+          from_name: name,
+          reply_to: email,
+          visitor_email: email,
+          email,
+          subject,
+          message: formattedBody,
         },
         publicKey
       );
-      
+
       setStatus('success');
       setFormData({ name: '', email: '', message: '' });
       setTimeout(() => setStatus('idle'), 4000);
     } catch (error) {
       console.error('Failed to send email:', error);
       setStatus('error');
+      setErrorMessage('Failed to send message. Please try again later.');
     } finally {
       setIsSubmitting(false);
     }
@@ -64,189 +78,168 @@ export default function Contact() {
   const mailtoHref = 'mailto:' + personalInfo.email;
 
   return (
-    <section id="contact" className="relative py-28 overflow-hidden">
-      <div className="absolute top-1/4 left-[-10%] w-[30rem] h-[30rem] bg-[var(--color-accent)]/5 rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-[-10%] w-[30rem] h-[30rem] bg-[var(--color-glow)] rounded-full blur-[150px] pointer-events-none" />
-
-      <div className="relative z-10 w-full max-w-8xl mx-auto px-6 md:px-10 lg:px-24 flex flex-col items-center justify-center">
-        <div style={{ height: '80px' }} />
-        <motion.h2
-          initial={{ opacity: 0, y: -30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center"
+    <section id="contact" className="section-shell">
+      <div className="section-container relative z-10 flex flex-col items-center">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+          whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.55, ease: MOTION_EASE }}
+          className="section-heading-wrap"
         >
-          <span className="text-5xl sm:text-6xl md:text-7xl font-bold font-[family-name:var(--font-heading)] gradient-text tracking-wide leading-tight">
+          <h2 className="section-heading-text font-normal font-[family-name:var(--font-heading)] gradient-text tracking-[0.03em]">
             Get In Touch
-          </span>
-        </motion.h2>
+          </h2>
+        </motion.div>
 
-        <div style={{ height: '64px' }} />
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-start gap-8 lg:gap-10">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.14 }}
+            transition={{ duration: 0.55, ease: MOTION_EASE }}
+            className="lg:col-span-5 flex flex-col w-full gap-5"
+          >
+            <div>
+              <h3 className="text-xl sm:text-2xl font-medium font-[family-name:var(--font-heading)] text-[var(--color-heading)] tracking-tight">
+                Contact Information
+              </h3>
+              <p className="text-sm sm:text-base text-[var(--color-text-secondary)] leading-relaxed mt-2">
+                Feel free to reach out to me for any questions or opportunities! I&apos;m currently looking for internships and new projects.
+              </p>
+            </div>
 
-        <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-start" style={{ gap: '48px' }}>
-          <div className="lg:col-span-5 flex flex-col w-full" style={{ gap: '32px' }}>
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <h3 className="text-2xl lg:text-3xl font-medium font-[family-name:var(--font-heading)] text-[var(--color-text-primary)] tracking-tight">
-                  Contact Information
-                </h3>
-                <p className="text-base text-[var(--color-text-secondary)] leading-relaxed font-light">
-                  Feel free to reach out to me for any questions or opportunities! I&apos;m currently looking for internships and new projects.
-                </p>
-              </div>
-
-              <div className="flex flex-col" style={{ gap: '18px', paddingTop: '8px' }}>
-                <a
-                  href={mailtoHref}
-                  className="group flex items-center gap-4 bg-[var(--color-bg-primary)]/40 border border-[var(--color-border)] backdrop-blur-xl hover:border-[var(--color-border-light)] hover:bg-[var(--color-bg-primary)]/60 transition-all duration-300"
-                  style={infoBlockStyle}
-                >
-                  <div className="w-12 h-12 rounded-lg bg-[var(--color-button-secondary)] border border-[var(--color-border)] flex items-center justify-center group-hover:bg-[var(--color-button-secondary-hover)] transition-colors duration-300 flex-shrink-0">
-                    <Mail size={20} className="text-[var(--color-accent)]" />
-                  </div>
-                  <div className="flex flex-col" style={{ gap: '4px' }}>
-                    <span className="text-xs text-[var(--color-text-secondary)] font-mono uppercase tracking-wider">Email</span>
-                    <span className="text-[var(--color-text-primary)] text-base font-medium group-hover:text-[var(--color-accent)] transition-colors">
-                      {personalInfo.email}
-                    </span>
-                  </div>
-                </a>
-
-                <div
-                  className="group flex items-center gap-4 bg-[var(--color-bg-primary)]/40 border border-[var(--color-border)] backdrop-blur-xl hover:border-[var(--color-border-light)] hover:bg-[var(--color-bg-primary)]/60 transition-all duration-300 cursor-default"
-                  style={infoBlockStyle}
-                >
-                  <div className="w-12 h-12 rounded-lg bg-[var(--color-button-secondary)] border border-[var(--color-border)] flex items-center justify-center group-hover:bg-[var(--color-button-secondary-hover)] transition-colors duration-300 flex-shrink-0">
-                    <Phone size={20} className="text-[var(--color-accent)]" />
-                  </div>
-                  <div className="flex flex-col" style={{ gap: '4px' }}>
-                    <span className="text-xs text-[var(--color-text-secondary)] font-mono uppercase tracking-wider">Phone</span>
-                    <span className="text-[var(--color-text-primary)] text-base font-medium group-hover:text-[var(--color-accent)] transition-colors">
-                      {personalInfo.phone}
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  className="group flex items-center gap-4 bg-[var(--color-bg-primary)]/40 border border-[var(--color-border)] backdrop-blur-xl hover:border-[var(--color-border-light)] hover:bg-[var(--color-bg-primary)]/60 transition-all duration-300 cursor-default"
-                  style={infoBlockStyle}
-                >
-                  <div className="w-12 h-12 rounded-lg bg-[var(--color-button-secondary)] border border-[var(--color-border)] flex items-center justify-center group-hover:bg-[var(--color-button-secondary-hover)] transition-colors duration-300 flex-shrink-0">
-                    <MapPin size={20} className="text-[var(--color-accent)]" />
-                  </div>
-                  <div className="flex flex-col" style={{ gap: '4px' }}>
-                    <span className="text-xs text-[var(--color-text-secondary)] font-mono uppercase tracking-wider">Location</span>
-                    <span className="text-[var(--color-text-primary)] text-base font-medium group-hover:text-[var(--color-accent)] transition-colors">
-                      {personalInfo.location}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          <div className="lg:col-span-7 w-full mt-6 lg:mt-0">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.6 }}
-              className="h-full"
-            >
-              <div
-                className="relative h-full bg-[var(--color-bg-primary)]/40 border border-[var(--color-border)] backdrop-blur-xl shadow-2xl transition-all duration-500 hover:border-[var(--color-border-light)] hover:shadow-[0_8px_30px_var(--color-glow)] overflow-hidden"
-                style={cardBoxStyle}
+            <div className="flex flex-col gap-3.5">
+              <a
+                href={mailtoHref}
+                className="group flex items-center gap-3.5 rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] p-4 hover:bg-[var(--color-card-hover)] hover:border-[var(--color-border-hover)] transition-all duration-200 hover:-translate-y-0.5"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-glass-border)] to-transparent pointer-events-none" />
+                <div className="w-10 h-10 rounded-lg bg-[var(--color-card-elevated)] border border-[var(--color-border)] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                  <Mail size={18} className="text-[var(--color-accent)]" />
+                </div>
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <span className="text-[11px] text-[var(--color-text-tertiary)] font-mono uppercase tracking-wider">
+                    Email
+                  </span>
+                  <span className="text-[var(--color-heading)] text-sm sm:text-base font-medium group-hover:text-[var(--color-accent)] transition-colors truncate">
+                    {personalInfo.email}
+                  </span>
+                </div>
+              </a>
 
-                <form
-                  onSubmit={handleSubmit}
-                  className="relative z-10"
-                  style={{ ...formCardInnerStyle, display: 'flex', flexDirection: 'column', gap: '24px' }}
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: '20px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <label htmlFor="name" className="text-sm font-mono text-[var(--color-text-secondary)] ml-1">
-                        Your Name
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                        placeholder="Enter your name"
-                        className="w-full bg-[var(--color-button-secondary)] border border-[var(--color-border)] rounded-lg text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent)] focus:bg-[var(--color-button-secondary-hover)] focus:ring-1 focus:ring-[var(--color-accent)] focus:outline-none transition-all duration-300"
-                        style={{ padding: '14px 16px' }}
-                      />
-                    </div>
+              <div className="group flex items-center gap-3.5 rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] p-4 hover:border-[var(--color-border-hover)] transition-colors duration-200 cursor-default">
+                <div className="w-10 h-10 rounded-lg bg-[var(--color-card-elevated)] border border-[var(--color-border)] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                  <Phone size={18} className="text-[var(--color-accent)]" />
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[11px] text-[var(--color-text-tertiary)] font-mono uppercase tracking-wider">
+                    Phone
+                  </span>
+                  <span className="text-[var(--color-heading)] text-sm sm:text-base font-medium">
+                    {personalInfo.phone}
+                  </span>
+                </div>
+              </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <label htmlFor="email" className="text-sm font-mono text-[var(--color-text-secondary)] ml-1">
-                        Your Email
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        placeholder="Enter your email"
-                        className="w-full bg-[var(--color-button-secondary)] border border-[var(--color-border)] rounded-lg text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent)] focus:bg-[var(--color-button-secondary-hover)] focus:ring-1 focus:ring-[var(--color-accent)] focus:outline-none transition-all duration-300"
-                        style={{ padding: '14px 16px' }}
-                      />
-                    </div>
-                  </div>
+              <div className="group flex items-center gap-3.5 rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] p-4 hover:border-[var(--color-border-hover)] transition-colors duration-200 cursor-default">
+                <div className="w-10 h-10 rounded-lg bg-[var(--color-card-elevated)] border border-[var(--color-border)] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                  <MapPin size={18} className="text-[var(--color-accent)]" />
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[11px] text-[var(--color-text-tertiary)] font-mono uppercase tracking-wider">
+                    Location
+                  </span>
+                  <span className="text-[var(--color-heading)] text-sm sm:text-base font-medium">
+                    {personalInfo.location}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label htmlFor="message" className="text-sm font-mono text-[var(--color-text-secondary)] ml-1">
-                      Message
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.14 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: MOTION_EASE }}
+            className="lg:col-span-7 w-full"
+          >
+            <div className="rounded-2xl bg-[var(--color-card)] border border-[var(--color-border)] p-5 sm:p-7 transition-all duration-300 hover:border-[var(--color-border-light)] hover:shadow-[var(--color-shadow-subtle)]">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="name" className="text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)]">
+                      Your Name
                     </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      value={formData.name}
                       onChange={handleChange}
                       required
-                      placeholder="Hello, I'd like to talk about..."
-                      rows={4}
-                      className="w-full bg-[var(--color-button-secondary)] border border-[var(--color-border)] rounded-lg text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent)] focus:bg-[var(--color-button-secondary-hover)] focus:ring-1 focus:ring-[var(--color-accent)] focus:outline-none transition-all duration-300 resize-none"
-                      style={{ padding: '14px 16px' }}
+                      placeholder="Enter your name"
+                      className="w-full bg-[var(--color-card-secondary)] border border-[var(--color-border)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--color-heading)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent-blue)] focus:ring-1 focus:ring-[var(--color-accent-blue)] focus:outline-none transition-all"
                     />
                   </div>
 
-                  <div style={{ paddingTop: '8px' }}>
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full bg-[var(--color-accent)] text-[var(--color-bg-primary)] rounded-lg font-bold tracking-wide hover:brightness-110 shadow-[0_0_15px_var(--color-glow)] transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed hover:shadow-[0_0_25px_var(--color-glow)]"
-                      style={{ padding: '14px 0' }}
-                    >
-                      {isSubmitting ? (
-                        <Loader2 className="animate-spin" size={20} />
-                      ) : (
-                        <>
-                          <span className="text-base">Send Message</span>
-                          <Send size={18} />
-                        </>
-                      )}
-                    </button>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="email" className="text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)]">
+                      Your Email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      placeholder="Enter your email"
+                      className="w-full bg-[var(--color-card-secondary)] border border-[var(--color-border)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--color-heading)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent-blue)] focus:ring-1 focus:ring-[var(--color-accent-blue)] focus:outline-none transition-all"
+                    />
                   </div>
+                </div>
 
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="message" className="text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)]">
+                    Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    placeholder="Hello, I'd like to talk about..."
+                    rows={4}
+                    className="w-full bg-[var(--color-card-secondary)] border border-[var(--color-border)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--color-heading)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent-blue)] focus:ring-1 focus:ring-[var(--color-accent-blue)] focus:outline-none transition-all resize-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="btn-primary w-full text-sm sm:text-base disabled:opacity-70 disabled:cursor-not-allowed mt-1"
+                >
+                  {isSubmitting ? (
+                    <Loader2 className="animate-spin" size={18} />
+                  ) : (
+                    <>
+                      <span>Send Message</span>
+                      <Send size={16} />
+                    </>
+                  )}
+                </button>
+
+                <AnimatePresence mode="wait">
                   {status === 'success' && (
                     <motion.p
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      key="success"
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                      animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.25, ease: MOTION_EASE }}
                       className="text-emerald-400 text-sm text-center font-medium"
-                      style={{ marginTop: '12px' }}
                     >
                       Message sent successfully! I&apos;ll get back to you soon.
                     </motion.p>
@@ -254,18 +247,20 @@ export default function Contact() {
 
                   {status === 'error' && (
                     <motion.p
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      key="error"
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                      animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.25, ease: MOTION_EASE }}
                       className="text-red-400 text-sm text-center font-medium"
-                      style={{ marginTop: '12px' }}
                     >
-                      Failed to send message. Please try again later.
+                      {errorMessage || 'Failed to send message. Please try again later.'}
                     </motion.p>
                   )}
-                </form>
-              </div>
-            </motion.div>
-          </div>
+                </AnimatePresence>
+              </form>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

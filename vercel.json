@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/leetcode",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}

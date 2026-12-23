@@ -1,9 +1,13 @@
 'use client';
 import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { socialLinks } from '@/lib/data';
+import { MOTION_EASE } from '@/lib/animations';
 import { FaGithub as Github, FaTwitter as Twitter } from 'react-icons/fa';
 
 export default function Footer() {
+  const prefersReducedMotion = useReducedMotion();
+
   const renderIcon = (name: string) => {
     switch (name) {
       case 'Github': return <Github size={22} />;
@@ -18,23 +22,30 @@ export default function Footer() {
   );
 
   return (
-    <footer className="relative border-t border-[var(--color-border)] mt-16 bg-[var(--color-bg-primary)]">
-      {/* ─── Inner Container with Reduced Height & Center Alignment ─── */}
-      <div className="max-w-8xl mx-auto px-6 py-10 md:py-12 flex flex-col items-center justify-center gap-6">
-        
-        {/* Social Links (Centered & Glassmorphic) */}
-        <div className="flex items-center justify-center gap-6">
+    <footer className="relative border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-secondary)]">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+        whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ duration: 0.5, ease: MOTION_EASE }}
+        className="section-container py-7 flex flex-col items-center justify-center gap-4"
+      >
+        {/* Social Links */}
+        <div className="flex items-center justify-center gap-4">
           {filteredLinks.map((link) => (
-            <a
+            <motion.a
               key={link.name}
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-12 h-12 rounded-full bg-[var(--color-bg-primary)]/40 border border-[var(--color-border)] backdrop-blur-xl flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-border-light)] hover:bg-[var(--color-button-secondary-hover)] hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-[0_8px_20px_var(--color-glow)]"
+              whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.08 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+              transition={{ duration: 0.2, ease: MOTION_EASE }}
+              className="w-10 h-10 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-card-hover)] transition-colors duration-200"
               aria-label={link.name}
             >
               {renderIcon(link.name)}
-            </a>
+            </motion.a>
           ))}
         </div>
 
@@ -42,7 +53,7 @@ export default function Footer() {
         <p className="text-[var(--color-text-secondary)] text-xs md:text-sm tracking-wide text-center uppercase font-mono mt-1">
           Designed & Built &copy; {new Date().getFullYear()}
         </p>
-      </div>
+      </motion.div>
     </footer>
   );
 }

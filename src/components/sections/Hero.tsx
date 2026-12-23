@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { staggerContainer, fadeInUp } from '@/lib/animations';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { staggerContainer, heroItemVariants, MOTION_EASE } from '@/lib/animations';
 import { personalInfo, socialLinks } from '@/lib/data';
 import { Briefcase, ChevronDown, Mail, FileText } from 'lucide-react';
 
@@ -13,136 +13,156 @@ import {
 } from 'react-icons/fa';
 
 export default function Hero() {
+  const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const blobYSlow = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const blobYFast = useTransform(scrollYProgress, [0, 1], [0, -75]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, 40]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.35]);
+
   const renderIcon = (name: string) => {
     const key = name.toLowerCase();
 
     if (key.includes('github')) {
-      return <Github size={34} className="text-[var(--color-text-primary)]" />;
+      return <Github size={22} className="text-[var(--color-text-primary)]" />;
     }
     if (key.includes('linkedin')) {
-      return <Linkedin size={34} className="text-[#0077b5]" />;
+      return <Linkedin size={22} className="text-[#0077b5]" />;
     }
     if (key.includes('twitter') || key.includes('x')) {
-      return <span className="text-[var(--color-text-primary)] text-2xl font-bold">𝕏</span>;
+      return <span className="text-[var(--color-text-primary)] text-lg font-bold">𝕏</span>;
     }
     if (key.includes('email') || key.includes('mail')) {
-      return <Mail size={34} className="text-[#EA4335]" />;
+      return <Mail size={22} className="text-[#EA4335]" />;
     }
     if (key.includes('instagram')) {
-      return <Instagram size={34} className="text-[#E1306C]" />;
+      return <Instagram size={22} className="text-[#E1306C]" />;
     }
     return null;
   };
 
   return (
     <section
+      ref={heroRef}
       id="home"
-      className="relative min-h-screen flex items-center justify-center pt-40 md:pt-44 pb-8 overflow-hidden"
+      className="relative w-full pt-28 sm:pt-32 pb-12 sm:pb-16 overflow-x-clip"
     >
-      {/* Animated Background Blobs */}
+      {/* Subtle Outer Framing Glow with Scroll Parallax */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[10%] left-[15%] w-72 h-72 bg-[var(--color-accent)]/[0.08] rounded-full blur-[100px] animate-[float_8s_ease-in-out_infinite]" />
-        <div className="absolute top-[60%] right-[10%] w-96 h-96 bg-[var(--color-glow)] rounded-full blur-[120px] animate-[float_10s_ease-in-out_infinite_reverse]" />
-        <div className="absolute top-[30%] right-[30%] w-64 h-64 bg-[var(--color-accent)]/[0.05] rounded-full blur-[80px] animate-[float_12s_ease-in-out_2s_infinite]" />
-        <div className="absolute bottom-[15%] left-[25%] w-80 h-80 bg-[var(--color-glow)] rounded-full blur-[100px] animate-[float_9s_ease-in-out_1s_infinite_reverse]" />
+        <motion.div
+          style={prefersReducedMotion ? undefined : { y: blobYSlow }}
+          className="absolute top-[12%] -left-24 w-80 h-80 bg-[var(--color-accent-secondary)]/[0.08] rounded-full blur-[120px]"
+        />
+        <motion.div
+          style={prefersReducedMotion ? undefined : { y: blobYFast }}
+          className="absolute top-[42%] -right-20 w-80 h-80 bg-[var(--color-glow)] rounded-full blur-[120px]"
+        />
       </div>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-16 lg:px-24">
-         <div className="h-33" />
+      <motion.div
+        style={prefersReducedMotion ? undefined : { y: contentY, opacity: contentOpacity }}
+        className="section-container relative z-10"
+      >
         <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-col items-center text-center w-full"
+          variants={prefersReducedMotion ? undefined : staggerContainer}
+          initial={prefersReducedMotion ? false : 'hidden'}
+          animate={prefersReducedMotion ? undefined : 'visible'}
+          className="flex flex-col items-center text-center w-full max-w-4xl mx-auto gap-4 sm:gap-5"
         >
           <motion.p
-            variants={fadeInUp}
-            className="text-xl md:text-3xl text-[var(--color-text-secondary)] font-mono tracking-wide"
+            variants={prefersReducedMotion ? undefined : heroItemVariants}
+            className="text-base sm:text-xl text-[var(--color-text-secondary)] font-mono tracking-wide"
           >
             Hi, I&apos;m
           </motion.p>
-          
-          <div className="h-2" />
 
           <motion.h1
-            variants={fadeInUp}
-            className="text-6xl sm:text-7xl md:text-8xl leading-[1.25] font-bold font-[family-name:var(--font-heading)] gradient-text tracking-wide"
+            variants={prefersReducedMotion ? undefined : heroItemVariants}
+            className="text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.1] font-normal font-[family-name:var(--font-heading)] gradient-text tracking-[0.03em]"
           >
             {personalInfo?.name || 'Mayank Soni'}
           </motion.h1>
 
-          <div className="h-4" />
-
           <motion.h2
-            variants={fadeInUp}
-            className="text-3xl sm:text-4xl md:text-5xl text-[var(--color-text-tertiary)] leading-[1.5] font-semibold"
+            variants={prefersReducedMotion ? undefined : heroItemVariants}
+            className="text-[clamp(1.35rem,3vw,2.15rem)] text-[var(--color-text-tertiary)] leading-[1.3] font-semibold"
           >
             {personalInfo?.tagline || 'Full Stack Developer'}
           </motion.h2>
 
-          <div className="h-6 md:h-8" />
-
           <motion.p
-            variants={fadeInUp}
-            className="text-[var(--color-text-secondary)] text-lg md:text-xl w-full max-w-5xl leading-relaxed"
+            variants={prefersReducedMotion ? undefined : heroItemVariants}
+            className="text-[var(--color-text-secondary)] text-base sm:text-lg w-full max-w-3xl leading-relaxed mt-1"
           >
-            I am a full stack developer and CS student at IIIT Vadodara dedicated to building high performance web applications. By blending a strong background in competitive programming with modern MERN stack expertise, I turn complex technical challenges into clean, user centric software. I am constantly learning, coding, and looking for opportunities to build tools that make a tangible impact.
+            I am a Full Stack Developer and CS undergraduate at IIIT Vadodara building scalable web applications and intelligent AI-powered systems. Blending strong competitive programming fundamentals with React, FastAPI, Node.js, LangGraph, and hybrid RAG architectures, I turn complex engineering challenges into clean, evidence-driven software.
           </motion.p>
 
-          <div className="h-12 md:h-16" />
-
           <motion.div
-            variants={fadeInUp}
-            className="flex flex-row items-center justify-center gap-6 sm:gap-8 relative z-20 w-full"
+            variants={prefersReducedMotion ? undefined : heroItemVariants}
+            className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 relative z-20 w-full mt-2"
           >
             {socialLinks?.map((link) => (
-              <a
+              <motion.a
                 key={link.name}
                 href={link.url}
                 target={link.name.toLowerCase() !== 'email' ? '_blank' : undefined}
                 rel={link.name.toLowerCase() !== 'email' ? 'noopener noreferrer' : undefined}
                 aria-label={link.name}
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[var(--color-bg-primary)] border border-[var(--color-border)] flex items-center justify-center shadow-[0_0_15px_var(--color-glow)] hover:shadow-[0_0_20px_var(--color-accent)] hover:-translate-y-2 hover:scale-105 transition-all duration-300"
+                whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.08 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+                transition={{ duration: 0.2, ease: MOTION_EASE }}
+                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] flex items-center justify-center hover:bg-[var(--color-card-hover)] hover:border-[var(--color-border-hover)] transition-colors duration-200"
               >
                 {renderIcon(link.name)}
-              </a>
+              </motion.a>
             ))}
           </motion.div>
 
-          <div className="h-10 md:h-12" />
-
           <motion.div
-            variants={fadeInUp}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 relative z-20 w-full"
+            variants={prefersReducedMotion ? undefined : heroItemVariants}
+            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 relative z-20 w-full sm:w-auto mt-2"
           >
-            <a
+            <motion.a
               href="#projects"
-              className="flex items-center justify-center gap-3 bg-[var(--color-button-secondary)] backdrop-blur-md border border-[var(--color-border)] text-[var(--color-text-primary)] text-lg md:text-xl rounded-lg w-[220px] h-[60px] font-bold hover:bg-[var(--color-button-secondary-hover)] transition-all duration-300 hover:-translate-y-1 shadow-lg"
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+              transition={{ duration: 0.18, ease: MOTION_EASE }}
+              className="btn-primary text-sm sm:text-base min-w-[180px]"
             >
-              <Briefcase size={22} />
+              <Briefcase size={18} />
               <span>View Projects</span>
-            </a>
+            </motion.a>
 
-            <a
-              href="/resume.pdf"
+            <motion.a
+              href={personalInfo.resumeUrl}
               download
-              className="flex items-center justify-center gap-3 bg-[var(--color-button-secondary)] backdrop-blur-md border border-[var(--color-border)] text-[var(--color-text-primary)] text-lg md:text-xl rounded-lg w-[220px] h-[60px] font-bold hover:bg-[var(--color-button-secondary-hover)] transition-all duration-300 hover:-translate-y-1 shadow-lg"
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+              transition={{ duration: 0.18, ease: MOTION_EASE }}
+              className="btn-secondary text-sm sm:text-base min-w-[180px]"
             >
-              <FileText size={22} />
+              <FileText size={18} />
               <span>Resume</span>
-            </a>
+            </motion.a>
           </motion.div>
-        </motion.div>
-      </div>
 
-      <motion.div
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[var(--color-text-tertiary)]"
-        animate={{ y: [0, 10, 0] }}
-        transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-      >
-        <ChevronDown size={24} />
+          <motion.a
+            href="#about"
+            aria-label="Scroll to About section"
+            className="mt-4 inline-flex items-center justify-center text-[var(--color-text-tertiary)] hover:text-[var(--color-accent)] transition-colors"
+            animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
+            transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.15 }}
+          >
+            <ChevronDown size={22} />
+          </motion.a>
+        </motion.div>
       </motion.div>
-      
     </section>
   );
 }

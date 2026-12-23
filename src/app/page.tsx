@@ -4,6 +4,7 @@ import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
 import About from '@/components/sections/About';
 import Projects from '@/components/sections/Projects';
+import Research from '@/components/sections/Research';
 import Experience from '@/components/sections/Experience';
 import Contact from '@/components/sections/Contact';
 import GrainOverlay from '@/components/ui/GrainOverlay';
@@ -20,6 +21,7 @@ export default function Home() {
         <Hero />
         <About />
         <Projects />
+        <Research />
         <Experience />
         <Contact />
       </div>

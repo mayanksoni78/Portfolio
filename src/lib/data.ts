@@ -1,13 +1,22 @@
-import type { PersonalInfo, SocialLink, Project, Skill, Education, Achievement, NavItem } from '@/types';
-
+import type {
+  PersonalInfo,
+  SocialLink,
+  Project,
+  Skill,
+  SkillCategoryGroup,
+  Education,
+  Achievement,
+  ResearchPublication,
+  NavItem,
+} from '@/types';
 
 export const personalInfo: PersonalInfo = {
   name: 'Mayank Soni',
   tagline: 'Full Stack Developer',
-  bio: "I am a Computer Science student at IIIT Vadodara driven by a passion for building scalable web applications that solve complex real world problems. With deep expertise in the MERN stack and a robust foundation in data structures and algorithms, I have successfully solved over 1000 problems across various competitive programming platforms. I combine engineering rigor with creative problem solving to deliver impactful and efficient software solutions.",
-  email: 'mayanksoni782005@gmail.com',
+  bio: 'I am a Full Stack Developer and Computer Science undergraduate at IIIT Vadodara building scalable web applications and intelligent AI-powered systems with React, FastAPI, Node.js, LangGraph, and hybrid RAG pipelines, backed by strong competitive programming and DSA fundamentals.',
+  email: 'mayanksoni7805@gmail.com',
   phone: '+91 9644480966',
-resumeUrl: 'public/resume.pdf',
+  resumeUrl: '/Resume_Mayank_Soni.pdf',
   location: 'Ratlam, Madhya Pradesh, India',
 };
 
@@ -35,6 +44,34 @@ export const socialLinks: SocialLink[] = [
 ];
 
 export const projects: Project[] = [
+  {
+    id: 'causely',
+    title: 'Causely',
+    subtitle: 'AI Incident Investigator',
+    featured: true,
+    badgeLabel: 'Featured',
+    description:
+      'An evidence-driven AI incident investigation platform that correlates application logs, database states, source code changes, and GitHub activity using an "Evidence First, Reasoning Second" approach.',
+    highlights: [
+      'Hybrid Retrieval: Combines BM25 keyword search, pgvector semantic search, and Cross-Encoder reranking.',
+      'AI Investigation: LangGraph workflow for source planning, timeline reconstruction, verification, and confidence scoring.',
+      'Integrations & Security: Connects GitHub, Grafana Loki, PostgreSQL, and MongoDB with multi-tenant access control.',
+    ],
+    techStack: [
+      'React',
+      'TypeScript',
+      'Python',
+      'FastAPI',
+      'Supabase PostgreSQL',
+      'pgvector',
+      'LangGraph',
+      'Google Gemini',
+      'RAG',
+    ],
+    githubUrl: '',
+    liveUrl: '',
+    image: '/images/projects/causely.jpg',
+  },
   {
     id: 'car-rental-app',
     title: 'Car Rental Platform',
@@ -70,87 +107,146 @@ export const projects: Project[] = [
     image: '/images/projects/learnflex.png',
   },
   {
-  id: 'gameon',
-  title: 'GameOn',
-  subtitle: 'Modern Multi-Game Web Platform',
-  description:
-    'A feature-rich gaming platform offering a collection of classic arcade and puzzle games with a unified premium UI, responsive gameplay, real-time score tracking, and seamless cross-device controls. Built with modern web technologies to deliver a smooth and engaging gaming experience.',
-  techStack: [
-    'React.js',
-    'Node.js',
-    'Express.js',
-    'Tailwind CSS',
-    'JavaScript'
-  ],
-  highlights: [
-    'Designed and developed a scalable full-stack gaming platform featuring multiple interactive games with a consistent premium user experience.',
-    'Built a secure backend using Node.js, Express.js, and MongoDB for user authentication, leaderboard management, score tracking, and player progress.',
-    'Implemented responsive desktop and mobile controls, including keyboard support, touch gestures, and optimized gameplay across devices.',
-    'Engineered reusable React components, RESTful APIs, and modern UI architecture with smooth animations, glassmorphism design, and real-time game state management.'
-  ],
-  githubUrl: 'https://github.com/your-username/GameOn',
-  liveUrl: 'https://your-live-demo.com',
-  image: '/images/projects/gameon.png',
-},
+    id: 'gameon',
+    title: 'GameOn',
+    subtitle: 'Modern Multi-Game Web Platform',
+    description:
+      'A feature-rich gaming platform offering a collection of classic arcade and puzzle games with a unified premium UI, responsive gameplay, real-time score tracking, and seamless cross-device controls. Built with modern web technologies to deliver a smooth and engaging gaming experience.',
+    techStack: [
+      'React.js',
+      'Node.js',
+      'Express.js',
+      'Tailwind CSS',
+      'JavaScript',
+    ],
+    highlights: [
+      'Designed and developed a scalable full-stack gaming platform featuring multiple interactive games with a consistent premium user experience.',
+      'Built a secure backend using Node.js, Express.js, and MongoDB for user authentication, leaderboard management, score tracking, and player progress.',
+      'Implemented responsive desktop and mobile controls, including keyboard support, touch gestures, and optimized gameplay across devices.',
+      'Engineered reusable React components, RESTful APIs, and modern UI architecture with smooth animations, glassmorphism design, and real-time game state management.',
+    ],
+    githubUrl: 'https://github.com/your-username/GameOn',
+    liveUrl: 'https://your-live-demo.com',
+    image: '/images/projects/gameon.jpg',
+  },
   {
-  id: 'air-canvas',
-  title: 'Air Canvas',
-  subtitle: 'Real-Time Gesture Drawing Application',
-  description:
-    'An interactive Computer Vision application that enables users to draw virtually using real-time hand gestures. Built with MediaPipe and OpenCV, the system delivers smooth, touchless drawing through accurate hand tracking and gesture recognition.',
-  techStack: [
-    'Python',
-    'OpenCV',
-    'MediaPipe',
-    'NumPy',
-    'OOP'
-  ],
-  highlights: [
-    'Developed a real-time hand tracking system using MediaPipe to detect and process all 21 hand landmarks with high accuracy.',
-    'Engineered an intelligent gesture recognition pipeline that maps a single index finger to drawing mode and two-finger gestures to color selection and UI interaction.',
-    'Implemented a responsive virtual canvas featuring multi-color selection, smooth stroke rendering, and an intuitive gesture-controlled eraser.',
-    'Optimized live webcam frame processing with OpenCV and NumPy to deliver low-latency performance and a seamless drawing experience.',
-  ],
-  githubUrl: 'https://github.com/mayanksoni78/Air_Canvas',
-  liveUrl: '', // Remove this field if no live demo is available
-  image: '/images/projects/aicanvas.png',
-},
+    id: 'air-canvas',
+    title: 'Air Canvas',
+    subtitle: 'Real-Time Gesture Drawing Application',
+    description:
+      'An interactive Computer Vision application that enables users to draw virtually using real-time hand gestures. Built with MediaPipe and OpenCV, the system delivers smooth, touchless drawing through accurate hand tracking and gesture recognition.',
+    techStack: [
+      'Python',
+      'OpenCV',
+      'MediaPipe',
+      'NumPy',
+      'OOP',
+    ],
+    highlights: [
+      'Developed a real-time hand tracking system using MediaPipe to detect and process all 21 hand landmarks with high accuracy.',
+      'Engineered an intelligent gesture recognition pipeline that maps a single index finger to drawing mode and two-finger gestures to color selection and UI interaction.',
+      'Implemented a responsive virtual canvas featuring multi-color selection, smooth stroke rendering, and an intuitive gesture-controlled eraser.',
+      'Optimized live webcam frame processing with OpenCV and NumPy to deliver low-latency performance and a seamless drawing experience.',
+    ],
+    githubUrl: 'https://github.com/mayanksoni78/Air_Canvas',
+    liveUrl: '',
+    image: '/images/projects/aircanvas.png',
+  },
 ];
 
-export const skills: Skill[] = [
-  // Languages
-  { name: 'C', category: 'language' },
-  { name: 'C++', category: 'language' },
-  { name: 'Python', category: 'language' },
-  { name: 'JavaScript', category: 'language' },
-  { name: 'TypeScript', category: 'language' },
-  { name: 'SQL', category: 'language' },
-  { name: 'HTML5', category: 'language' },
-  { name: 'CSS3', category: 'language' },
-
-  // Frontend
-  { name: 'React.js', category: 'frontend' },
-  { name: 'React Native', category: 'frontend' },
-  { name: 'Next.js', category: 'frontend' },
-  { name: 'Tailwind CSS', category: 'frontend' },
-
-  // Backend
-  { name: 'Node.js', category: 'backend' },
-  { name: 'Express.js', category: 'backend' },
-  { name: 'JWT', category: 'backend' },
-  { name: 'OAuth 2.0', category: 'backend' },
-
-  // Database
-  { name: 'MongoDB', category: 'database' },
-  { name: 'PostgreSQL', category: 'database' },
-  { name: 'Supabase', category: 'database' },
-
-  // Tools
-  { name: 'Git', category: 'tool' },
-  { name: 'GitHub', category: 'tool' },
-  { name: 'VS Code', category: 'tool' },
-  { name: 'Vercel', category: 'tool' },
+export const skillCategories: SkillCategoryGroup[] = [
+  {
+    id: 'languages',
+    title: 'Programming Languages',
+    skills: [
+      { name: 'C++', iconKey: 'cpp' },
+      { name: 'Python', iconKey: 'python' },
+      { name: 'JavaScript', iconKey: 'javascript' },
+      { name: 'TypeScript', iconKey: 'typescript' },
+      { name: 'SQL', iconKey: 'sql' },
+    ],
+  },
+  {
+    id: 'frontend',
+    title: 'Frontend Development',
+    skills: [
+      { name: 'React.js', iconKey: 'react' },
+      { name: 'React Native', iconKey: 'react-native' },
+      { name: 'Expo', iconKey: 'expo' },
+      { name: 'Next.js', iconKey: 'nextjs' },
+      { name: 'HTML5', iconKey: 'html5' },
+      { name: 'CSS3', iconKey: 'css3' },
+      { name: 'Tailwind CSS', iconKey: 'tailwind' },
+    ],
+  },
+  {
+    id: 'backend',
+    title: 'Backend Development',
+    skills: [
+      { name: 'Node.js', iconKey: 'nodejs' },
+      { name: 'Express.js', iconKey: 'express' },
+      { name: 'FastAPI', iconKey: 'fastapi' },
+      { name: 'REST APIs', iconKey: 'rest-api' },
+    ],
+  },
+  {
+    id: 'databases',
+    title: 'Databases',
+    skills: [
+      { name: 'MongoDB', iconKey: 'mongodb' },
+      { name: 'PostgreSQL', iconKey: 'postgresql' },
+      { name: 'MySQL', iconKey: 'mysql' },
+      { name: 'Supabase', iconKey: 'supabase' },
+      { name: 'pgvector', iconKey: 'pgvector' },
+    ],
+  },
+  {
+    id: 'ai-ml',
+    title: 'AI / Machine Learning',
+    skills: [
+      { name: 'Retrieval-Augmented Generation (RAG)', iconKey: 'rag' },
+      { name: 'LangGraph', iconKey: 'langgraph' },
+      { name: 'BM25', iconKey: 'bm25' },
+      { name: 'Vector Search', iconKey: 'vector-search' },
+      { name: 'Cross-Encoder Reranking', iconKey: 'reranking' },
+    ],
+  },
+  {
+    id: 'tools',
+    title: 'Tools & Technologies',
+    skills: [
+      { name: 'Git', iconKey: 'git' },
+      { name: 'GitHub', iconKey: 'github' },
+      { name: 'JWT Authentication', iconKey: 'jwt' },
+      { name: 'Razorpay API', iconKey: 'razorpay' },
+    ],
+  },
+  {
+    id: 'core-cs',
+    title: 'Core Computer Science',
+    skills: [
+      { name: 'Data Structures & Algorithms', iconKey: 'dsa' },
+      { name: 'Object-Oriented Programming', iconKey: 'oop' },
+      { name: 'DBMS', iconKey: 'dbms' },
+      { name: 'Operating Systems', iconKey: 'os' },
+      { name: 'Computer Networks', iconKey: 'networks' },
+    ],
+  },
 ];
+
+export const skills: Skill[] = skillCategories.flatMap((group) =>
+  group.skills.map((item) => ({
+    name: item.name,
+    category:
+      group.id === 'languages'
+        ? 'language'
+        : group.id === 'databases'
+          ? 'database'
+          : group.id === 'tools'
+            ? 'tool'
+            : group.id,
+  }))
+);
 
 export const education: Education[] = [
   {
@@ -161,30 +257,74 @@ export const education: Education[] = [
     description:
       'Coursework: Data Structures & Algorithms, Object-Oriented Programming, DBMS, Operating Systems',
   },
-  
 ];
+
+export const leetcodeConfig = {
+  username: 'mayanksoni78',
+  profileUrl: 'https://leetcode.com/u/mayanksoni78/',
+};
 
 export const achievements: Achievement[] = [
   {
-    title: 'Competitive Programming',
+    id: 'trio-code-jam-2026',
+    title: 'Winner – Trio Code Jam 2026',
     description:
-      'Solved 1000+ algorithmic problems across Codeforces, LeetCode, GFG, and CodeChef.',
-    stat: '1000+',
+      'Winner of Trio Code Jam 2026, a competitive programming contest organized as part of Cerebro, the technical fest of IIIT Vadodara.',
+    badge: 'Contest Winner',
+    year: '2026',
+    highlight: true,
+    iconType: 'trophy',
+    certificateUrl: '/images/achievements/trio-code-jam-2026.jpeg',
   },
   {
-    title: 'LeetCode',
-    description: 'Achieved a max rating of 1618 on LeetCode.',
-    stat: '1618',
+    id: 'overall-dsa',
+    title: 'DSA & Problem Solving',
+    description:
+      'Solved 1200+ DSA problems across LeetCode, CodeChef, Codeforces, and GeeksforGeeks, demonstrating strong algorithmic and problem-solving skills.',
+    stat: '1200+',
+    badge: 'Problems Solved',
+    iconType: 'code',
   },
+];
+
+export const codeforcesConfig = {
+  username: 'mayanksoni78',
+  profileUrl: 'https://codeforces.com/profile/mayanksoni78',
+};
+
+export const codechefConfig = {
+  username: 'mayanksoni78',
+  profileUrl: 'https://www.codechef.com/users/mayanksoni78',
+};
+
+export const geeksforGeeksConfig = {
+  username: 'mayanksoni78',
+  profileUrl: 'https://www.geeksforgeeks.org/user/mayanksoni78/',
+};
+
+export const researchPublications: ResearchPublication[] = [
   {
-    title: 'Codeforces',
-    description: 'Earned Pupil rank with a max rating of 1213.',
-    stat: '1213',
-  },
-  {
-    title: 'CodeChef',
-    description: '2-Star Coder with a max rating of 1477.',
-    stat: '1477',
+    id: 'mathlens-2026',
+    title:
+      'From Pixels to Light Rays: Exploring Matrix Operations and Transformations Through Interactive Visualizations - MathLens: An Educational Application for Learning Linear Algebra',
+    authors: ['Krishana Yadav', 'Naman Kumar', 'Mayank Soni', 'Payal Wadhwa'],
+    highlightAuthor: 'Mayank Soni',
+    description: [
+      'In this article, we introduce MathLens: Interactive Mathematics & Linear Algebra Lab, an educational application designed to explore matrices and their transformations through digital images and extend them to elementary ray optics.',
+      'Beginning with grayscale and color pixel representations, the application gradually explores the effect of geometric transformations and various matrix operations, including addition, subtraction, multiplication, determinants, and inverses, on image pixels, which is further extended to the reflection of light rays by plane mirrors in ray optics.',
+      'By connecting numerical representations, geometric transformations, and physical phenomena within a single progressive sequence, MathLens offers a visually motivated approach that can complement conventional learning of linear algebra.',
+    ],
+    arxivId: '2611.38854',
+    subjectLine: 'Physics > Physics Education',
+    submissionDate: '28 November 2026',
+    repository: 'arXiv',
+    category: 'Physics Education',
+    version: 'v1',
+    status: 'arXiv Preprint',
+    paperUrl: 'https://arxiv.org/abs/2611.38854',
+    pdfUrl: 'https://arxiv.org/pdf/2611.38854',
+    liveDemoUrl: 'https://mathlens-kappa.vercel.app/',
+    clarificationNote: 'Preprint available on arXiv; not yet published in a journal.',
   },
 ];
 
@@ -215,5 +355,4 @@ export const leadership = [
       'Facilitated academic workshops and departmental outreach to bridge communication between students and faculty.',
     ],
   },
-  
 ];

@@ -1,221 +1,270 @@
 'use client';
-import React from 'react';
-import { motion } from 'framer-motion';
-import GlassCard from '@/components/ui/GlassCard';
-import { personalInfo, achievements } from '@/lib/data';
-import { 
-  SiJavascript, SiReact, SiNextdotjs, SiHtml5, SiCss, 
-  SiNodedotjs, SiMongodb, SiExpress, SiMysql,
-  SiLeetcode, SiCodeforces, SiCodechef 
-} from 'react-icons/si';
-import { FaTrophy } from 'react-icons/fa';
 
-const coreSkills = [
-  { name: 'Javascript', icon: SiJavascript, color: 'text-yellow-400 group-hover:brightness-110' },
-  { name: 'React JS', icon: SiReact, color: 'text-[#06b6d4] group-hover:brightness-110' },
-  { name: 'React Native', icon: SiReact, color: 'text-[#0ea5e9] group-hover:brightness-110' },
-  { name: 'Next JS', icon: SiNextdotjs, color: 'text-[var(--color-text-primary)] group-hover:brightness-125' },
-  { name: 'HTML', icon: SiHtml5, color: 'text-orange-500 group-hover:brightness-110' },
-  { name: 'CSS', icon: SiCss, color: 'text-blue-500 group-hover:brightness-110' },
-  { name: 'Node Js', icon: SiNodedotjs, color: 'text-green-600 group-hover:brightness-110' },
-  { name: 'MongoDB', icon: SiMongodb, color: 'text-green-500 group-hover:brightness-110' },
-  { name: 'Express JS', icon: SiExpress, color: 'text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)]' },
-  { name: 'MySql', icon: SiMysql, color: 'text-blue-500 group-hover:brightness-110' },
-];
+import React, { useCallback, useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { MOTION_EASE } from '@/lib/animations';
+import { formatApproxMilestone } from '@/lib/format';
+import {
+  Code2,
+  Layout,
+  Server,
+  Database,
+  BrainCircuit,
+  Wrench,
+  Cpu,
+  type LucideIcon,
+} from 'lucide-react';
+import {
+  achievements,
+  skillCategories,
+} from '@/lib/data';
+import AchievementCard from '@/components/ui/AchievementCard';
+import LeetCodeStatCard from '@/components/ui/LeetCodeStatCard';
+import CodeforcesStatCard from '@/components/ui/CodeforcesStatCard';
+import CodeChefStatCard from '@/components/ui/CodeChefStatCard';
+import GeeksforGeeksStatCard from '@/components/ui/GeeksforGeeksStatCard';
+import SkillCard from '@/components/ui/SkillCard';
 
-const getPlatformIcon = (title: string) => {
-  if (title.toLowerCase().includes('leetcode')) return <SiLeetcode className="text-[#FFA116]" />;
-  if (title.toLowerCase().includes('codeforces')) return <SiCodeforces className="text-[#1F8ACB]" />;
-  if (title.toLowerCase().includes('codechef')) return <SiCodechef className="text-[var(--color-text-primary)]" />;
-  return <FaTrophy className="text-[#FBBF24]" />;
-};
-
-// Helper function to get the profile URL based on the platform name
-const getPlatformUrl = (title: string) => {
-  const username = 'mayanksoni78';
-  const lowerTitle = title.toLowerCase();
-  
-  if (lowerTitle.includes('leetcode')) return `https://leetcode.com/${username}`;
-  if (lowerTitle.includes('codeforces')) return `https://codeforces.com/profile/${username}`;
-  if (lowerTitle.includes('codechef')) return `https://www.codechef.com/users/${username}`;
-  
-  return null; // Return null if it's not one of the specific coding platforms
-};
-
-// Animation Variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 }
-  }
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30, scale: 0.95 },
-  visible: { 
-    opacity: 1, 
-    y: 0, 
-    scale: 1,
-    transition: { type: 'spring' as const, stiffness: 120, damping: 15 } 
-  }
+const CATEGORY_META: Record<string, { icon: LucideIcon; layoutClass: string }> = {
+  languages: {
+    icon: Code2,
+    layoutClass: 'md:col-span-1 lg:col-span-3 lg:order-1',
+  },
+  frontend: {
+    icon: Layout,
+    layoutClass: 'md:col-span-1 lg:col-span-3 lg:order-2',
+  },
+  backend: {
+    icon: Server,
+    layoutClass: 'md:col-span-1 lg:col-span-2 lg:order-3',
+  },
+  databases: {
+    icon: Database,
+    layoutClass: 'md:col-span-1 lg:col-span-2 lg:order-4',
+  },
+  'ai-ml': {
+    icon: BrainCircuit,
+    layoutClass: 'md:col-span-1 lg:col-span-3 lg:order-6',
+  },
+  tools: {
+    icon: Wrench,
+    layoutClass: 'md:col-span-1 lg:col-span-2 lg:order-5',
+  },
+  'core-cs': {
+    icon: Cpu,
+    layoutClass: 'md:col-span-2 lg:col-span-3 lg:order-7',
+  },
 };
 
 export default function About() {
+  const prefersReducedMotion = useReducedMotion();
+  const [solvedCounts, setSolvedCounts] = useState({
+    leetcode: 636,
+    codeforces: 198,
+    codechef: 103,
+    geeksforgeeks: 281,
+  });
+
+  const handleLeetCodeSolved = useCallback((count: number) => {
+    setSolvedCounts((prev) => (prev.leetcode === count ? prev : { ...prev, leetcode: count }));
+  }, []);
+
+  const handleCodeforcesSolved = useCallback((count: number) => {
+    setSolvedCounts((prev) => (prev.codeforces === count ? prev : { ...prev, codeforces: count }));
+  }, []);
+
+  const handleCodeChefSolved = useCallback((count: number) => {
+    setSolvedCounts((prev) => (prev.codechef === count ? prev : { ...prev, codechef: count }));
+  }, []);
+
+  const handleGfgSolved = useCallback((count: number) => {
+    setSolvedCounts((prev) =>
+      prev.geeksforgeeks === count ? prev : { ...prev, geeksforgeeks: count }
+    );
+  }, []);
+
+  const computedAchievements = useMemo(() => {
+    const totalSolved =
+      solvedCounts.leetcode +
+      solvedCounts.codeforces +
+      solvedCounts.codechef +
+      solvedCounts.geeksforgeeks;
+    const milestone = formatApproxMilestone(totalSolved);
+
+    return achievements.map((item) =>
+      item.id === 'overall-dsa'
+        ? {
+            ...item,
+            stat: milestone,
+            description: `Solved ${milestone} DSA problems across LeetCode, CodeChef, Codeforces, and GeeksforGeeks, demonstrating strong algorithmic and problem-solving skills.`,
+          }
+        : item
+    );
+  }, [solvedCounts]);
+
   return (
-    <section id="about" className="relative py-28 overflow-hidden">
-      
-      {/* Ambient Background Glows — kept far from skills card */}
-      <div className="absolute top-0 right-[-15%] w-[28rem] h-[28rem] bg-[var(--color-accent)]/[0.04] rounded-full blur-[160px] pointer-events-none" />
-      <div className="absolute bottom-0 left-[-15%] w-[24rem] h-[24rem] bg-[var(--color-glow)] rounded-full blur-[140px] pointer-events-none" />
+    <section
+      id="about"
+      className="section-shell bg-gradient-to-b from-transparent via-[var(--color-bg-secondary)]/18 to-transparent"
+    >
+      <div className="section-container relative z-10 flex flex-col items-center gap-12 sm:gap-14">
+        {/* Heading + Bio */}
+        <div className="w-full flex flex-col items-center">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.55, ease: MOTION_EASE }}
+            className="section-heading-wrap"
+          >
+            <h2 className="section-heading-text font-normal font-[family-name:var(--font-heading)] gradient-text tracking-[0.03em]">
+              About Me
+            </h2>
+          </motion.div>
 
-      <div className="relative z-10 w-full max-w-8xl mx-auto px-6 md:px-10 lg:px-24 flex flex-col items-center justify-center">
-        
-        {/* Section Heading */}
-        <motion.h2
-          initial={{ opacity: 0, y: -30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center"
-        >
-          <span className="text-5xl sm:text-6xl md:text-7xl font-bold font-[family-name:var(--font-heading)] gradient-text tracking-wide leading-tight">
-            About Me
-          </span>
-        </motion.h2>
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.985 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ delay: 0.06, duration: 0.55, ease: MOTION_EASE }}
+            className="w-full max-w-4xl mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]/90 px-5 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 text-[var(--color-text-secondary)] text-left sm:text-center text-[15px] sm:text-base md:text-[17px] leading-[1.75] transition-colors duration-200 hover:border-[var(--color-border-hover)]"
+          >
+            <p>
+              I am a <span className="text-[var(--color-accent)] font-medium">Full Stack Developer</span> and Computer Science undergraduate at <span className="text-[var(--color-heading)] font-medium">IIIT Vadodara</span>, passionate about building high-performance web applications and intelligent AI-powered solutions. With a strong foundation in <span className="text-[var(--color-heading)] font-medium">Data Structures &amp; Algorithms</span>, <span className="text-[var(--color-accent)] font-medium">competitive programming</span>, and modern <span className="text-[var(--color-accent)] font-medium">MERN stack</span> development, I enjoy transforming complex problems into scalable, efficient, and user-centric software.
+            </p>
+            <p>
+              Beyond web development, I am exploring <span className="text-[var(--color-accent)] font-medium">Artificial Intelligence</span>, <span className="text-[var(--color-accent)] font-medium">Generative AI</span>, and <span className="text-[var(--color-accent)] font-medium">Retrieval-Augmented Generation (RAG)</span>, with a keen interest in integrating intelligent systems into real-world applications. I believe in combining strong engineering fundamentals with emerging technologies to build products that are not just functional but genuinely impactful.
+            </p>
+            <p className="text-[var(--color-text-secondary)]/90">
+              I am constantly learning, experimenting with new technologies, and looking for opportunities to collaborate, innovate, and build solutions that make a difference.
+            </p>
+          </motion.div>
+        </div>
 
-        <div className="h-10 md:h-14" />
-
-        {/* Bio Paragraph */}
-        <motion.p 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="text-[var(--color-text-secondary)] text-center text-lg md:text-xl w-full max-w-5xl mx-auto leading-relaxed"
-        >
-          {personalInfo.bio}
-        </motion.p>
-
-        <div className="h-16 md:h-20" />
-
-        {/* Coding Platforms / Stats */}
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8 w-full max-w-4xl mx-auto"
-        >
-          {achievements.map((item) => {
-            const url = getPlatformUrl(item.title);
-            
-            const cardContent = (
-              <GlassCard className={`p-8 text-center h-full flex flex-col items-center justify-center bg-[var(--color-bg-tertiary)]/50 border border-[var(--color-border-light)] hover:border-[var(--color-accent)] hover:shadow-[0_0_25px_rgba(6,182,212,0.15)] hover:-translate-y-2 transition-all duration-300 group rounded-2xl ${url ? 'cursor-pointer' : ''}`}>
-                <div className="text-3xl md:text-4xl mb-4 opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-transform duration-300">
-                  {getPlatformIcon(item.title)}
-                </div>
-                <h3 className="text-2xl md:text-3xl font-bold text-[var(--color-text-primary)] mb-2">{item.stat}</h3>
-                <p className="text-sm md:text-base text-[var(--color-text-secondary)] font-medium tracking-wide">{item.title}</p>
-              </GlassCard>
-            );
-
-            return (
-              <motion.div
-                key={item.title}
-                variants={itemVariants}
-                className="h-full"
-              >
-                {url ? (
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
-                    {cardContent}
-                  </a>
-                ) : (
-                  cardContent
-                )}
-              </motion.div>
-            );
-          })}
-        </motion.div>
-        
-        <div className="h-20 md:h-28" />
-        
-        {/* ─── My Skills Card ─── */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="w-full max-w-6xl mx-auto relative"
-        >
-          {/* Card */}
-          <div className="relative rounded-[2rem] overflow-hidden border border-[var(--color-border)] shadow-[0_8px_60px_rgba(0,0,0,0.4)]">
-            
-            {/* Dot Grid Pattern Background */}
-            <div
-              className="absolute inset-0 opacity-[0.07]"
-              style={{
-                backgroundImage: 'radial-gradient(circle, #94a3b8 1px, transparent 1px)',
-                backgroundSize: '28px 28px',
-              }}
+        {/* ─── Achievements ─── */}
+        <div className="w-full flex flex-col gap-5 sm:gap-6">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, ease: MOTION_EASE }}
+            className="flex flex-col items-center text-center gap-2"
+          >
+            <h3 className="text-xl sm:text-2xl font-normal font-[family-name:var(--font-heading)] tracking-[0.03em] text-[var(--color-heading)]">
+              Achievements
+            </h3>
+            <motion.div
+              initial={prefersReducedMotion ? false : { scaleX: 0 }}
+              whileInView={prefersReducedMotion ? undefined : { scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.55, delay: 0.1, ease: MOTION_EASE }}
+              className="w-12 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)] to-transparent opacity-65 origin-center"
             />
+          </motion.div>
 
-            {/* Gradient base fill */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-bg-secondary)]/90 via-[var(--color-bg-primary)]/80 to-[var(--color-bg-secondary)]/90" />
-
-            {/* Top-left corner glow — scoped inside card */}
-            <div className="absolute top-[-40px] left-[-40px] w-48 h-48 bg-[var(--color-accent)]/10 rounded-full blur-[80px] pointer-events-none" />
-            {/* Bottom-right corner glow */}
-            <div className="absolute bottom-[-40px] right-[-40px] w-48 h-48 bg-[var(--color-glow)] rounded-full blur-[80px] pointer-events-none" />
-
-            {/* Top gradient accent line */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/60 to-transparent" />
-
-            {/* Content */}
-            <div className="relative z-10 flex flex-col items-center px-8 py-12 md:px-16 md:py-16">
-              <div className="h-7 md:h-10" />
-              <motion.h2 
-                initial={{ opacity: 0, y: -20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="text-3xl md:text-4xl lg:text-5xl font-bold font-[family-name:var(--font-heading)] tracking-wide text-center"
-              >
-                <span className="gradient-text">My Skills</span>
-              </motion.h2>
-
-              {/* Divider */}
-              <div className="mt-4 mb-12 w-16 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)] to-transparent opacity-70" />
-               <div className="h-7 md:h-12" />
-              <motion.div 
-                variants={containerVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="flex flex-wrap justify-center gap-8 md:gap-10 w-full"
-              >
-                {coreSkills.map((skill) => (
-                  <motion.div 
-                    key={skill.name}
-                    variants={itemVariants}
-                    whileHover={{ y: -6, scale: 1.08 }}
-                    className="flex flex-col items-center justify-center gap-3 group w-[90px] md:w-[100px] cursor-default"
-                  >
-                    <div className="w-16 h-16 md:w-[72px] md:h-[72px] rounded-2xl bg-[var(--color-button-secondary)] border border-[var(--color-border)] flex items-center justify-center transition-all duration-300 group-hover:border-[var(--color-accent)] group-hover:shadow-[0_0_18px_var(--color-glow)] group-hover:bg-[var(--color-button-secondary-hover)]">
-                      <skill.icon className={`text-3xl md:text-4xl transition-colors duration-300 ${skill.color}`} />
-                    </div>
-                    <span className="text-[var(--color-text-secondary)] text-xs md:text-sm font-medium whitespace-nowrap text-center group-hover:text-[var(--color-text-primary)] transition-colors duration-300 tracking-wide">
-                      {skill.name}
-                    </span>
-                  </motion.div>
-                ))}
-              </motion.div>
-
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+            {computedAchievements.map((achievement) => (
+              <AchievementCard key={achievement.id} achievement={achievement} />
+            ))}
           </div>
-        </motion.div>
+        </div>
 
-        <div className="h-10 md:h-14" />
+        {/* ─── Competitive Programming ─── */}
+        <div className="w-full flex flex-col gap-5 sm:gap-6">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, ease: MOTION_EASE }}
+            className="flex flex-col items-center text-center gap-2"
+          >
+            <h3 className="text-xl sm:text-2xl font-normal font-[family-name:var(--font-heading)] tracking-[0.03em] text-[var(--color-heading)]">
+              Competitive Programming
+            </h3>
+            <motion.div
+              initial={prefersReducedMotion ? false : { scaleX: 0 }}
+              whileInView={prefersReducedMotion ? undefined : { scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.55, delay: 0.1, ease: MOTION_EASE }}
+              className="w-12 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)] to-transparent opacity-65 origin-center"
+            />
+          </motion.div>
+
+          <LeetCodeStatCard onSolvedChange={handleLeetCodeSolved} />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+            <CodeforcesStatCard onSolvedChange={handleCodeforcesSolved} />
+            <CodeChefStatCard onSolvedChange={handleCodeChefSolved} />
+            <GeeksforGeeksStatCard onSolvedChange={handleGfgSolved} />
+          </div>
+        </div>
+
+        {/* ─── My Skills (Balanced 2-3-2 Categorized Grid) ─── */}
+        <div className="w-full flex flex-col gap-6 sm:gap-7">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55, ease: MOTION_EASE }}
+            className="flex flex-col items-center text-center"
+          >
+            <h2 className="text-3xl sm:text-4xl font-normal font-[family-name:var(--font-heading)] tracking-[0.03em] leading-tight">
+              <span className="gradient-text">My Skills</span>
+            </h2>
+            <motion.div
+              initial={prefersReducedMotion ? false : { scaleX: 0 }}
+              whileInView={prefersReducedMotion ? undefined : { scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.12, ease: MOTION_EASE }}
+              className="mt-3 w-16 h-[2px] rounded-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-blue)] opacity-80 origin-center"
+            />
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5 items-stretch">
+            {skillCategories.map((category, idx) => {
+              const meta = CATEGORY_META[category.id] ?? {
+                icon: Code2,
+                layoutClass: 'md:col-span-1 lg:col-span-3',
+              };
+              const CategoryIcon = meta.icon;
+
+              return (
+                <motion.div
+                  key={category.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
+                  whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: Math.min(idx * 0.05, 0.25),
+                    ease: MOTION_EASE,
+                  }}
+                  className={`${meta.layoutClass} rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 transition-colors duration-200 hover:border-[var(--color-border-hover)] hover:bg-[var(--color-card-hover)]/50 hover:shadow-[var(--color-shadow-subtle)] flex flex-col gap-4`}
+                >
+                  <div className="flex items-center gap-3 pb-3 border-b border-[var(--color-border-subtle)]">
+                    <span className="w-8 h-8 rounded-lg bg-[var(--color-accent)]/10 border border-[var(--color-accent)]/20 flex items-center justify-center text-[var(--color-accent)] shrink-0">
+                      <CategoryIcon className="w-4 h-4" />
+                    </span>
+                    <h3 className="text-[13px] sm:text-sm font-bold uppercase tracking-[0.06em] text-[var(--color-heading)]">
+                      {category.title}
+                    </h3>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {category.skills.map((skill) => (
+                      <SkillCard
+                        key={`${category.id}-${skill.name}`}
+                        name={skill.name}
+                        iconKey={skill.iconKey}
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

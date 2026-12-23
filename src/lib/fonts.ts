@@ -1,15 +1,17 @@
-import { Changa_One, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 
-export const changaOne = Changa_One({
-  subsets: ['latin'],
+export const changaOne = localFont({
+  src: '../fonts/changa-one-latin-400.woff2',
   variable: '--font-heading',
   display: 'swap',
-  weight: ['400'],
+  weight: '400',
+  style: 'normal',
 });
 
-export const inter = Inter({
-  subsets: ['latin'],
+export const inter = localFont({
+  src: '../fonts/inter-latin-variable.woff2',
   variable: '--font-body',
   display: 'swap',
-  weight: ['300', '400', '500', '600', '700'],
+  weight: '100 900',
+  style: 'normal',
 });

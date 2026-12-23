@@ -91,10 +91,10 @@ export default function FloatingShapes() {
           zMax: -8,
           sizeMin: 0.6,
           sizeMax: 1.55,
-          opacityMin: isDark ? 0.24 : 0.12,
-          opacityMax: isDark ? 0.7 : 0.28,
-          speedMin: 0.5,
-          speedMax: 1.5,
+          opacityMin: isDark ? 0.20 : 0.12,
+          opacityMax: isDark ? 0.58 : 0.28,
+          speedMin: 0.35,
+          speedMax: 1.05,
           galaxyBandRatio: 0.25,
           seed: 1011,
         },
@@ -112,10 +112,10 @@ export default function FloatingShapes() {
           zMax: -7.5,
           sizeMin: 0.55,
           sizeMax: 1.8,
-          opacityMin: isDark ? 0.22 : 0.08,
-          opacityMax: isDark ? 0.74 : 0.22,
-          speedMin: 0.6,
-          speedMax: 1.9,
+          opacityMin: isDark ? 0.18 : 0.08,
+          opacityMax: isDark ? 0.56 : 0.22,
+          speedMin: 0.4,
+          speedMax: 1.25,
           galaxyBandRatio: 1.0,
           milkyWayCore: true,
           seed: 4044,
@@ -134,10 +134,10 @@ export default function FloatingShapes() {
           zMax: -3.2,
           sizeMin: 1.2,
           sizeMax: 2.95,
-          opacityMin: isDark ? 0.45 : 0.16,
-          opacityMax: isDark ? 0.92 : 0.36,
-          speedMin: 0.8,
-          speedMax: 2.3,
+          opacityMin: isDark ? 0.32 : 0.16,
+          opacityMax: isDark ? 0.74 : 0.36,
+          speedMin: 0.55,
+          speedMax: 1.5,
           galaxyBandRatio: 0.32,
           seed: 2022,
         },
@@ -155,10 +155,10 @@ export default function FloatingShapes() {
           zMax: -0.9,
           sizeMin: 2.0,
           sizeMax: 4.0,
-          opacityMin: isDark ? 0.52 : 0.18,
-          opacityMax: isDark ? 0.94 : 0.38,
-          speedMin: 1.0,
-          speedMax: 2.6,
+          opacityMin: isDark ? 0.38 : 0.18,
+          opacityMax: isDark ? 0.76 : 0.38,
+          speedMin: 0.65,
+          speedMax: 1.75,
           galaxyBandRatio: 0.15,
           avoidCenter: true,
           seed: 3033,
@@ -195,7 +195,7 @@ export default function FloatingShapes() {
   const shooterUniformsA = useMemo(
     () => ({
       uOpacity: { value: 0 },
-      uColor: { value: new THREE.Color('#dbeafe') },
+      uColor: { value: new THREE.Color('#dbe7f3') },
     }),
     []
   );
@@ -203,7 +203,7 @@ export default function FloatingShapes() {
   const shooterUniformsB = useMemo(
     () => ({
       uOpacity: { value: 0 },
-      uColor: { value: new THREE.Color('#a5f3fc') },
+      uColor: { value: new THREE.Color('#6B9DB8') },
     }),
     []
   );
@@ -321,13 +321,13 @@ export default function FloatingShapes() {
         sh.progress += dt / sh.duration;
         if (sh.progress >= 1) {
           sh.active = false;
-          sh.cooldown = 6.0 + randRef.current() * 7.5;
+          sh.cooldown = 7.5 + randRef.current() * 8.5;
           item.mat.uniforms.uOpacity.value = 0;
         } else if (item.mesh) {
           const dist = sh.progress * sh.speed * sh.duration;
           item.mesh.position.set(sh.startX + sh.dirX * dist, sh.startY + sh.dirY * dist, sh.startZ);
           item.mesh.rotation.z = Math.atan2(sh.dirY, sh.dirX);
-          item.mat.uniforms.uOpacity.value = Math.sin(sh.progress * Math.PI) * 0.68;
+          item.mat.uniforms.uOpacity.value = Math.sin(sh.progress * Math.PI) * 0.42;
         }
       }
     }

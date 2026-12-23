@@ -45,35 +45,35 @@
 }
 
 .dark {
-  /* Dark Theme - Deep Cosmic Space Navy, Translucent Divs & Cyan-Sapphire Highlights */
+  /* Dark Theme - Cinematic Deep-Space Navy, Muted Cosmic Blue & Subtle Cyan */
   --color-bg-primary: #050914;
-  --color-bg-secondary: #080f22;
-  --color-bg-alt: #0a132a;
-  --color-bg-tertiary: #0e1a36;
-  --color-card: rgba(9, 17, 38, 0.76);
-  --color-card-secondary: rgba(13, 24, 52, 0.8);
-  --color-card-elevated: rgba(18, 34, 72, 0.88);
-  --color-card-hover: rgba(16, 30, 64, 0.88);
-  --color-border: rgba(96, 165, 250, 0.17);
-  --color-border-subtle: rgba(96, 165, 250, 0.1);
-  --color-border-light: rgba(125, 185, 255, 0.25);
-  --color-border-hover: rgba(56, 189, 248, 0.42);
+  --color-bg-secondary: #091426;
+  --color-bg-alt: #0c1a30;
+  --color-bg-tertiary: #10243b;
+  --color-card: rgba(9, 20, 38, 0.76);
+  --color-card-secondary: rgba(16, 36, 59, 0.74);
+  --color-card-elevated: rgba(24, 54, 83, 0.84);
+  --color-card-hover: rgba(19, 43, 68, 0.86);
+  --color-border: rgba(66, 103, 132, 0.24);
+  --color-border-subtle: rgba(41, 75, 106, 0.18);
+  --color-border-light: rgba(107, 157, 184, 0.3);
+  --color-border-hover: rgba(107, 157, 184, 0.48);
   --color-heading: #f8fafc;
   --color-text-primary: #e2e8f0;
-  --color-text-secondary: #a3b8d4;
-  --color-text-tertiary: #7992b5;
-  --color-accent: #60a5fa;
-  --color-accent-blue: #38bdf8;
-  --color-accent-secondary: #2563eb;
-  --color-glow: rgba(56, 189, 248, 0.09);
-  --color-glass: rgba(8, 15, 34, 0.84);
-  --color-glass-border: rgba(96, 165, 250, 0.18);
-  --color-button-primary: #2563eb;
-  --color-button-primary-hover: #3b82f6;
+  --color-text-secondary: #a8bfd4;
+  --color-text-tertiary: #7997b2;
+  --color-accent: #6B9DB8;
+  --color-accent-blue: #8cb7ce;
+  --color-accent-secondary: #294B6A;
+  --color-glow: rgba(107, 157, 184, 0.08);
+  --color-glass: rgba(9, 20, 38, 0.86);
+  --color-glass-border: rgba(66, 103, 132, 0.24);
+  --color-button-primary: #1e4266;
+  --color-button-primary-hover: #294B6A;
   --color-button-primary-text: #f8fafc;
-  --color-button-secondary: rgba(15, 28, 60, 0.78);
-  --color-button-secondary-hover: rgba(23, 42, 86, 0.9);
-  --color-shadow-subtle: 0 8px 28px rgba(2, 8, 28, 0.55), 0 0 0 1px rgba(96, 165, 250, 0.08);
+  --color-button-secondary: rgba(16, 36, 59, 0.72);
+  --color-button-secondary-hover: rgba(24, 54, 83, 0.86);
+  --color-shadow-subtle: 0 8px 28px rgba(3, 6, 16, 0.58), 0 0 0 1px rgba(66, 103, 132, 0.1);
 }
 
 /* ─── Base Reset (layered so Tailwind v4 utilities work as expected) ─── */
@@ -109,10 +109,10 @@ body {
   background-attachment: fixed;
 }
 .dark body {
-  background-color: #04060d;
+  background-color: #050914;
   background-image:
-    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(16, 28, 56, 0.55) 0%, transparent 65%),
-    linear-gradient(180deg, #04060d 0%, #070b18 52%, #03050a 100%);
+    radial-gradient(ellipse 78% 48% at 50% 0%, rgba(16, 36, 59, 0.34) 0%, transparent 65%),
+    linear-gradient(180deg, #050914 0%, #091426 54%, #050914 100%);
   background-attachment: fixed;
 }
 
@@ -239,7 +239,7 @@ body {
   -webkit-text-fill-color: transparent;
 }
 .dark .gradient-text {
-  background: linear-gradient(180deg, #f8fafc 0%, #c7e0ff 56%, #7cb8ff 100%);
+  background: linear-gradient(180deg, #f8fafc 0%, #dce8f2 58%, #6B9DB8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

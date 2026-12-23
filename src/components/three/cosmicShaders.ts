@@ -22,7 +22,7 @@ export const STAR_VERTEX_SHADER = `
 
   void main() {
     vColor = color;
-    float twinkle = 0.68 + 0.32 * sin(uTime * aSpeed + aPhase);
+    float twinkle = 0.78 + 0.22 * sin(uTime * aSpeed + aPhase);
     vAlpha = aOpacity * twinkle;
 
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
@@ -40,8 +40,8 @@ export const STAR_FRAGMENT_SHADER = `
     float dist = length(centered);
     if (dist > 0.5) discard;
 
-    float core = exp(-dist * 9.5);
-    float halo = exp(-dist * 3.8) * 0.4;
+    float core = exp(-dist * 10.0);
+    float halo = exp(-dist * 4.5) * 0.26;
     float edgeFade = smoothstep(0.5, 0.16, dist);
     float alpha = (core + halo) * edgeFade * vAlpha;
 
@@ -121,8 +121,8 @@ export const NEBULA_FRAGMENT_SHADER = `
   void main() {
     vec2 centered = (vUv - 0.5) * vec2(min(uAspect, 2.2), 1.0);
     vec2 travel = vec2(sin(uScroll * 3.14159) * 0.28, -uScroll * 1.45);
-    vec2 coord = centered * 1.65 + travel - uPointer * 0.045;
-    vec2 slowDrift = vec2(uTime * 0.012, -uTime * 0.008);
+    vec2 coord = centered * 1.65 + travel - uPointer * 0.035;
+    vec2 slowDrift = vec2(uTime * 0.0055, -uTime * 0.0035);
 
     // Domain-warped cosmic nebula billows & dark interstellar dust rifts
     float warpA = fbm4(coord + slowDrift);
@@ -130,30 +130,38 @@ export const NEBULA_FRAGMENT_SHADER = `
     float cloudDensity = fbm4(coord * 1.9 + vec2(warpB * 1.5, warpA * 1.2));
     float dustRift = fbm4(coord * 3.1 - vec2(warpB * 1.1, warpA * 1.35) + vec2(5.2, 2.8));
 
-    // Carve natural dark lanes between luminous nebula clouds
-    float emission = smoothstep(0.36, 0.82, cloudDensity) * smoothstep(0.3, 0.72, 1.0 - dustRift * 0.85);
-    float filament = pow(smoothstep(0.54, 0.86, warpB) * smoothstep(0.32, 0.78, 1.0 - dustRift), 1.35);
+    // Carve wide dark spaces (70% deep space) with muted blue clouds (25%) & subtle cyan ridges (5%)
+    float emission = smoothstep(0.40, 0.84, cloudDensity) * smoothstep(0.32, 0.76, 1.0 - dustRift * 0.90);
+    float filament = pow(smoothstep(0.60, 0.90, warpB) * smoothstep(0.38, 0.82, 1.0 - dustRift), 1.65);
 
-    // Section-aware cosmic progression (richer on Hero & Contact, restrained through mid-sections)
-    float heroWeight = 1.0 - smoothstep(0.0, 0.26, uScroll);
-    float projectWeight = exp(-pow((uScroll - 0.52) / 0.18, 2.0));
-    float contactWeight = smoothstep(0.76, 1.0, uScroll);
-    float sectionBoost = 0.56 + 0.44 * clamp(heroWeight + projectWeight * 0.45 + contactWeight * 0.85, 0.0, 1.0);
+    // Section-aware cosmic progression without abrupt brightness shifts
+    float heroWeight = 1.0 - smoothstep(0.0, 0.30, uScroll);
+    float projectWeight = exp(-pow((uScroll - 0.52) / 0.22, 2.0));
+    float contactWeight = smoothstep(0.74, 1.0, uScroll);
+    float sectionBoost = 0.58 + 0.28 * clamp(heroWeight + projectWeight * 0.35 + contactWeight * 0.65, 0.0, 1.0);
 
-    // Subtle dark readability pocket behind center column
-    float centerDist = length(centered * vec2(0.88, 1.05));
-    float outerFraming = 0.52 + 0.48 * smoothstep(0.12, 0.74, centerDist);
+    // Darker center pocket for hero typography contrast + soft outer diffusion (no bright side patches)
+    float centerDist = length(centered * vec2(0.85, 1.0));
+    float centerVignette = 0.42 + 0.58 * smoothstep(0.16, 0.78, centerDist);
+    float edgeSoftFalloff = 1.0 - smoothstep(0.75, 1.35, centerDist) * 0.32;
 
-    vec3 deepSpace = vec3(0.012, 0.02, 0.048);
-    vec3 midnightNavy = vec3(0.04, 0.10, 0.26);
-    vec3 electricBlue = vec3(0.11, 0.36, 0.78);
-    vec3 brightCyan = vec3(0.24, 0.72, 0.96);
+    // Color-graded cosmic palette: #050914 -> #091426 -> #10243B -> #183653 -> #294B6A -> #426784 -> #6B9DB8
+    vec3 deepSpace = vec3(0.020, 0.035, 0.078);
+    vec3 midnightNavy = vec3(0.035, 0.078, 0.149);
+    vec3 darkOcean = vec3(0.063, 0.141, 0.231);
+    vec3 mutedCosmic = vec3(0.094, 0.212, 0.325);
+    vec3 steelBlue = vec3(0.161, 0.294, 0.416);
+    vec3 atmosphericBlue = vec3(0.259, 0.404, 0.518);
+    vec3 subtleCyan = vec3(0.420, 0.616, 0.722);
 
-    vec3 color = mix(deepSpace, midnightNavy, smoothstep(0.25, 0.62, cloudDensity));
-    color = mix(color, electricBlue, clamp(emission * 1.15, 0.0, 1.0));
-    color += brightCyan * filament * 0.72;
+    vec3 color = mix(deepSpace, midnightNavy, smoothstep(0.26, 0.56, cloudDensity));
+    color = mix(color, darkOcean, smoothstep(0.42, 0.72, cloudDensity));
+    color = mix(color, mutedCosmic, clamp(emission * 0.92, 0.0, 1.0));
+    color = mix(color, steelBlue, smoothstep(0.42, 0.85, emission) * 0.72);
+    color += atmosphericBlue * smoothstep(0.55, 0.90, emission) * 0.28;
+    color += subtleCyan * filament * 0.34;
 
-    float alpha = clamp((emission * 0.62 + filament * 0.48) * sectionBoost * outerFraming, 0.0, 0.88);
+    float alpha = clamp((emission * 0.50 + filament * 0.26) * sectionBoost * centerVignette * edgeSoftFalloff, 0.0, 0.64);
     gl_FragColor = vec4(color, alpha);
   }
 `;
@@ -184,14 +192,12 @@ export function buildStarLayerGeometry(config: StarLayerConfig, isDark: boolean)
   const opacities = new Float32Array(config.count);
 
   const darkPalette = [
-    new THREE.Color('#f8fafc'),
-    new THREE.Color('#dbeafe'),
-    new THREE.Color('#67e8f9'),
-    new THREE.Color('#38bdf8'),
-    new THREE.Color('#60a5fa'),
-    new THREE.Color('#818cf8'),
-    new THREE.Color('#a5b4fc'),
-    new THREE.Color('#fde68a'),
+    new THREE.Color('#f1f5f9'),
+    new THREE.Color('#dbe7f3'),
+    new THREE.Color('#b8cfe0'),
+    new THREE.Color('#6B9DB8'),
+    new THREE.Color('#426784'),
+    new THREE.Color('#e8dec8'),
   ];
 
   const lightPalette = [
@@ -230,13 +236,13 @@ export function buildStarLayerGeometry(config: StarLayerConfig, isDark: boolean)
     if (isDark) {
       const roll = rand();
       colorIndex =
-        roll < 0.28
+        roll < 0.34
           ? 0
-          : roll < 0.54
+          : roll < 0.60
             ? 1
-            : roll < 0.72
+            : roll < 0.76
               ? 2
-              : roll < 0.85
+              : roll < 0.86
                 ? 3
                 : roll < 0.94
                   ? 4
